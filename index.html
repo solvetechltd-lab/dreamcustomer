@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dream Customer Finder — Impact</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:ital,wght@0,400;0,600;0,700;0,800;1,600;1,700;1,800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #e90d41;
+  --red-deep: #c10836;
+  --ink: #0a0a0a;
+  --page: #f7f7f8;
+  --pink: #fdecf1;
+  --yellow: #fbf3da;
+  --green: #eafaf1;
+  --border: #e2e2e6;
+  --muted: #777;
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Rethink Sans', sans-serif;
+  --body: 'Inter', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+  background-image: 
+    linear-gradient(rgba(0,0,0,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+  min-height: 100vh;
+}
+
+/* TOP BAR */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--ink);
+  border-bottom: 3px solid var(--red);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2rem;
+  height: 52px;
+}
+.topbar-brand {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.topbar-brand span { color: var(--red); }
+.topbar-right { display: flex; align-items: center; gap: 1rem; }
+.topbar-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.4);
+}
+.btn-pdf {
+  background: var(--red);
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 0.38rem 1rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.btn-pdf:hover { background: var(--red-deep); }
+
+/* WRAPPER */
+.wrap { max-width: 900px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+
+/* HERO */
+.hero { margin-bottom: 2rem; }
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--red);
+  margin-bottom: 0.75rem;
+}
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+.hero h1 em { color: var(--red); font-style: italic; }
+.hero-sub {
+  font-size: 1rem;
+  color: #555;
+  max-width: 580px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+.hero-line {
+  width: 60px; height: 3px;
+  background: var(--red);
+  margin: 1.5rem 0;
+}
+
+/* PROGRESS PILLS */
+.progress-pills {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  margin-bottom: 2.5rem;
+}
+.pill {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 20px;
+  padding: 0.35rem 0.95rem 0.35rem 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+}
+.pill:not(.disabled):hover { background: var(--red); }
+.pill.active { background: var(--red); }
+.pill.done { background: #1a1a1a; }
+.pill.done .pill-num { background: #22c55e; }
+.pill.disabled { opacity: 0.4; cursor: not-allowed; }
+.pill-num {
+  background: var(--red);
+  color: #fff;
+  border-radius: 50%;
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.62rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.pill.active .pill-num { background: #fff; color: var(--red); }
+
+/* PANES */
+.pane { display: none; }
+.pane.active { display: block; }
+
+/* SECTION CARD */
+.section-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--red);
+  border-radius: 0 10px 10px 0;
+  padding: 2rem 2rem 2rem 1.75rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.045);
+}
+.sec-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--red);
+  margin-bottom: 0.5rem;
+}
+.section-card h2 {
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 0.7rem;
+}
+.section-card h2 em { color: var(--red); font-style: italic; }
+.section-card .sec-desc {
+  color: #555;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+  max-width: 640px;
+}
+
+/* CATEGORY BANNER */
+.cat-banner {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 7px;
+  padding: 0.7rem 1.25rem;
+  margin: 1.5rem 0 1rem;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.cat-banner-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.45);
+  white-space: nowrap;
+}
+.cat-banner-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.cat-banner-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+/* QUESTIONS */
+.q-block {
+  margin-bottom: 1.25rem;
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.1rem 1.25rem;
+}
+.q-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--red);
+  margin-bottom: 0.4rem;
+}
+.q-text {
+  font-family: var(--display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.7rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+textarea, input[type="text"] {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 0.92rem;
+  padding: 0.75rem 1rem;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  line-height: 1.5;
+}
+textarea:focus, input[type="text"]:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(233,13,65,0.08);
+}
+textarea::placeholder, input::placeholder {
+  color: #aaa;
+  font-style: italic;
+  font-size: 0.88rem;
+}
+
+/* HINT CHIPS */
+.hint-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.65rem; }
+.hint-chip {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 0.25rem 0.7rem;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.03em;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.hint-chip:hover {
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--pink);
+}
+
+/* AI ASSIST */
+.ai-assist-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--ink);
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 0.85rem;
+}
+.ai-assist-btn::before {
+  content: '✦';
+  color: var(--red);
+}
+.ai-assist-btn:hover { background: var(--red); }
+.ai-assist-btn:hover::before { color: #fff; }
+.ai-assist-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.spinner {
+  width: 11px; height: 11px;
+  border: 1.5px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+.ai-assist-btn.loading .spinner { display: block; }
+.ai-assist-btn.loading::before { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* AI RESPONSE — Impact green callout */
+.ai-response {
+  margin-top: 1rem;
+  background: var(--green);
+  border-left: 4px solid #22c55e;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: #1a4d2e;
+  display: none;
+  white-space: pre-wrap;
+}
+.ai-response.visible { display: block; }
+.ai-response-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #166534;
+  margin-bottom: 0.55rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+/* CONGREGATION GRID */
+.congregation-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0 1.5rem;
+}
+.congregation-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.95rem 0.6rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+.congregation-card:hover {
+  border-color: var(--red);
+  transform: translateY(-1px);
+}
+.congregation-card.selected {
+  border-color: var(--red);
+  background: var(--pink);
+}
+.congregation-card .icon { font-size: 1.35rem; margin-bottom: 0.3rem; }
+.congregation-card .name {
+  font-family: var(--display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* TRAFFIC OPTIONS — like .tool component */
+.traffic-options { display: flex; flex-direction: column; gap: 0.6rem; margin: 1rem 0; }
+.traffic-option {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  display: flex; gap: 1rem; align-items: flex-start;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.traffic-option:hover { border-color: var(--red); }
+.traffic-option.selected {
+  border-color: var(--red);
+  background: var(--pink);
+}
+.traffic-option input { display: none; }
+.traffic-icon {
+  width: 38px; height: 38px;
+  background: var(--pink);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.traffic-option.selected .traffic-icon { background: #fff; }
+.t-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 0.15rem;
+}
+.t-tag {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--red);
+  margin-bottom: 0.3rem;
+}
+.t-desc { font-size: 0.83rem; color: #555; line-height: 1.5; }
+
+/* NAV ROW */
+.nav-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.btn-next {
+  background: var(--red);
+  color: #fff;
+  border: none;
+  border-radius: 7px;
+  padding: 0.85rem 1.75rem;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: -0.01em;
+}
+.btn-next:hover { background: var(--red-deep); transform: translateY(-1px); }
+.btn-back {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0.8rem 1.25rem;
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-back:hover { color: var(--ink); border-color: var(--ink); }
+
+/* CALLOUT */
+.callout {
+  border-radius: 8px;
+  padding: 1.1rem 1.25rem;
+  margin: 1.25rem 0;
+  display: flex; gap: 0.9rem; align-items: flex-start;
+}
+.callout.red { background: var(--pink); border-left: 4px solid var(--red); }
+.callout.yellow { background: var(--yellow); border-left: 4px solid #f0a500; }
+.callout.green { background: var(--green); border-left: 4px solid #22c55e; }
+.callout-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.05rem; }
+.callout-head {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 0.2rem;
+}
+.callout.red .callout-head { color: var(--red-deep); }
+.callout.yellow .callout-head { color: #8a5e00; }
+.callout.green .callout-head { color: #166534; }
+.callout-text { font-size: 0.86rem; color: #444; line-height: 1.55; }
+
+/* OUTPUT — uses snippet (dark) for copy-ready blocks */
+.snippet {
+  background: var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 0;
+}
+.snippet-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.snippet-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(255,255,255,0.45);
+}
+.copy-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 4px;
+  color: rgba(255,255,255,0.7);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  padding: 0.25rem 0.65rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.copy-btn:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.snippet-body {
+  padding: 1.1rem 1.2rem;
+  color: #e2e8f0;
+  font-family: var(--body);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  min-height: 60px;
+}
+.snippet-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: rgba(255,255,255,0.5);
+  font-size: 0.82rem;
+  font-style: italic;
+  font-family: var(--body);
+}
+.snippet-loading-spinner {
+  width: 13px; height: 13px;
+  border: 2px solid rgba(233,13,65,0.2);
+  border-top-color: var(--red);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* OUTPUT BLOCK CONTAINER */
+.output-block {
+  margin-bottom: 1.25rem;
+}
+
+/* ACTION GRID — tool component style */
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+  margin: 1.5rem 0;
+}
+.action-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.1rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.action-card:hover { border-color: var(--red); transform: translateY(-1px); }
+.action-card-icon {
+  width: 34px; height: 34px;
+  background: var(--pink);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  margin-bottom: 0.65rem;
+}
+.action-card-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 0.2rem;
+}
+.action-card-desc {
+  font-size: 0.78rem;
+  color: #555;
+  line-height: 1.45;
+}
+
+/* CLOSER */
+.closer {
+  background: var(--ink);
+  color: #fff;
+  border-radius: 10px;
+  padding: 2rem 2.5rem;
+  text-align: center;
+  margin-top: 2.5rem;
+}
+.closer-quote {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.35;
+  margin-bottom: 0.55rem;
+}
+.closer-quote em { color: var(--red); }
+.closer-sub {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.45);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* PROFILE TABLE */
+.profile {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.86rem;
+  background: var(--page);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.profile tr { border-bottom: 1px solid var(--border); }
+.profile tr:last-child { border-bottom: none; }
+.profile td { padding: 0.6rem 0.85rem; vertical-align: top; }
+.profile td:first-child {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--red);
+  white-space: nowrap;
+  width: 150px;
+  font-weight: 500;
+}
+.profile td:last-child { color: #333; }
+
+@media print {
+  .topbar { position: static; }
+  .btn-pdf, .btn-next, .btn-back, .ai-assist-btn { display: none; }
+  body { background: white; background-image: none; }
+  .pane { display: block !important; }
+  .progress-pills { display: none; }
+}
+
+@media (max-width: 720px) {
+  .wrap { padding: 2rem 1rem 4rem; }
+  .topbar { padding: 0 1rem; }
+  .topbar-label { display: none; }
+  .section-card { padding: 1.5rem 1.25rem 1.5rem 1rem; }
+  .action-grid { grid-template-columns: 1fr; }
+  .congregation-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-brand">SOLVETECH <span>IMPACT</span></div>
+  <div class="topbar-right">
+    <div class="topbar-label">Built with Masud's AI Team</div>
+    <button class="btn-pdf" onclick="window.print()">↓ Save PDF</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow">A Solvetech Tool · Powered by Masud's AI Team</div>
+    <h1>Find Your Dream<br>Customer In <em>4 Steps.</em></h1>
+    <div class="hero-line"></div>
+    <div class="hero-sub">Answer 4 short sections. Masud's AI Team builds your complete dream customer profile, congregation map, hooks, traffic plan, and Week 1 action checklist — done for you in under 60 seconds.</div>
+  </div>
+
+  <!-- PROGRESS PILLS -->
+  <div class="progress-pills" id="progressPills"></div>
+
+  <!-- STEP 1 -->
+  <div class="pane active" id="step1">
+    <div class="section-card">
+      <div class="sec-label">Step 01 — Psychographic Avatar</div>
+      <h2>Who Is Your <em>Dream Customer?</em></h2>
+      <div class="sec-desc">Forget basic demographics. We want desires, fears, language, and internal world. Psychographic, not spreadsheet.</div>
+
+      <div class="q-block">
+        <div class="q-label">01 — Product / Service</div>
+        <div class="q-text">What are you selling, and what transformation does it create?</div>
+        <textarea id="q1_product" rows="2" placeholder="e.g. AI automation systems for real estate agents that save 10+ hrs/week on lead follow-up"></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">02 — Demographics (Baseline)</div>
+        <div class="q-text">Age range, gender, income level, geography — the basics.</div>
+        <input type="text" id="q1_demo" placeholder="e.g. 35-52, mostly men, $150K-$500K income, US-based real estate investors">
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">03 — Desires &amp; Aspirations</div>
+        <div class="q-text">What do they want MORE THAN ANYTHING in life or business?</div>
+        <textarea id="q1_desires" rows="3" placeholder="e.g. Close 3-5 more deals/month without hiring, be seen as a tech-forward agent, scale without burning out..."></textarea>
+        <div class="hint-chips">
+          <span class="hint-chip" onclick="appendHint('q1_desires', 'Financial freedom')">Financial freedom</span>
+          <span class="hint-chip" onclick="appendHint('q1_desires', 'More clients without more work')">More clients, less work</span>
+          <span class="hint-chip" onclick="appendHint('q1_desires', 'Respect in their industry')">Industry respect</span>
+          <span class="hint-chip" onclick="appendHint('q1_desires', 'Work-life balance')">Work-life balance</span>
+          <span class="hint-chip" onclick="appendHint('q1_desires', 'Be seen as an authority')">Authority status</span>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">04 — Pains &amp; Frustrations</div>
+        <div class="q-text">What keeps them up at night? What problem do they talk about with peers?</div>
+        <textarea id="q1_pains" rows="3" placeholder="e.g. Manually following up with 200+ leads, losing deals to faster agents, drowning in admin work..."></textarea>
+        <div class="hint-chips">
+          <span class="hint-chip" onclick="appendHint('q1_pains', 'Too much manual work')">Too much manual work</span>
+          <span class="hint-chip" onclick="appendHint('q1_pains', 'Wasted ad spend')">Wasted ad spend</span>
+          <span class="hint-chip" onclick="appendHint('q1_pains', 'Low conversion rates')">Low conversions</span>
+          <span class="hint-chip" onclick="appendHint('q1_pains', 'No time to focus on growth')">No time to grow</span>
+          <span class="hint-chip" onclick="appendHint('q1_pains', 'Inconsistent revenue')">Inconsistent revenue</span>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">05 — Their Exact Language</div>
+        <div class="q-text">What words/phrases do they use? What do they Google? What do they say in Facebook groups?</div>
+        <textarea id="q1_language" rows="2" placeholder="e.g. 'how to automate lead follow-up', 'best CRM for real estate', 'real estate automation tools'..."></textarea>
+        <button class="ai-assist-btn" onclick="getAIAssist('step1')" id="btn_step1">
+          <div class="spinner"></div>
+          <span class="btn-label">Masud, Please Help Me Fill This</span>
+        </button>
+        <div class="ai-response" id="ai_step1">
+          <div class="ai-response-label">✦ Masud's AI Team Suggestions</div>
+          <div class="ai-response-text"></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-next" onclick="goToStep(2)">Next: Where Are They →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="pane" id="step2">
+    <div class="section-card">
+      <div class="sec-label">Step 02 — Congregation Mapping</div>
+      <h2>Where Do They <em>Congregate?</em></h2>
+      <div class="sec-desc">Your dream customers are already gathered somewhere. Select all that apply, then add specifics.</div>
+
+      <div class="cat-banner">
+        <div class="cat-banner-dot"></div>
+        <div class="cat-banner-label">Step 1 of 2</div>
+        <div class="cat-banner-title">Select Congregation Types</div>
+      </div>
+
+      <div class="congregation-grid" id="congregationGrid">
+        <div class="congregation-card" data-place="Facebook Groups" onclick="toggleCongregation(this)"><div class="icon">👥</div><div class="name">Facebook Groups</div></div>
+        <div class="congregation-card" data-place="YouTube Channels" onclick="toggleCongregation(this)"><div class="icon">▶️</div><div class="name">YouTube</div></div>
+        <div class="congregation-card" data-place="Podcasts" onclick="toggleCongregation(this)"><div class="icon">🎙️</div><div class="name">Podcasts</div></div>
+        <div class="congregation-card" data-place="LinkedIn Groups" onclick="toggleCongregation(this)"><div class="icon">💼</div><div class="name">LinkedIn</div></div>
+        <div class="congregation-card" data-place="Reddit Subreddits" onclick="toggleCongregation(this)"><div class="icon">🔴</div><div class="name">Reddit</div></div>
+        <div class="congregation-card" data-place="Email Newsletters" onclick="toggleCongregation(this)"><div class="icon">📧</div><div class="name">Newsletters</div></div>
+        <div class="congregation-card" data-place="Industry Conferences" onclick="toggleCongregation(this)"><div class="icon">🎪</div><div class="name">Conferences</div></div>
+        <div class="congregation-card" data-place="Instagram / TikTok" onclick="toggleCongregation(this)"><div class="icon">📱</div><div class="name">IG / TikTok</div></div>
+        <div class="congregation-card" data-place="Industry Blogs" onclick="toggleCongregation(this)"><div class="icon">📰</div><div class="name">Blogs</div></div>
+        <div class="congregation-card" data-place="Mastermind Groups" onclick="toggleCongregation(this)"><div class="icon">🧠</div><div class="name">Masterminds</div></div>
+        <div class="congregation-card" data-place="Discord Communities" onclick="toggleCongregation(this)"><div class="icon">💬</div><div class="name">Discord</div></div>
+        <div class="congregation-card" data-place="Amazon / Books" onclick="toggleCongregation(this)"><div class="icon">📚</div><div class="name">Amazon / Books</div></div>
+      </div>
+
+      <div class="cat-banner">
+        <div class="cat-banner-dot"></div>
+        <div class="cat-banner-label">Step 2 of 2</div>
+        <div class="cat-banner-title">Name Actual Places</div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Specifics</div>
+        <div class="q-text">List actual names: real Facebook groups, YouTube channels, podcasts, newsletters they subscribe to.</div>
+        <textarea id="q2_specific" rows="4" placeholder="e.g. BiggerPockets Facebook Group (300K members), Real Estate Rockstars Podcast, Agent Mastermind FB Group, Tom Ferry YouTube..."></textarea>
+        <button class="ai-assist-btn" onclick="getAIAssist('step2')" id="btn_step2">
+          <div class="spinner"></div>
+          <span class="btn-label">Masud, Find Congregations For Me</span>
+        </button>
+        <div class="ai-response" id="ai_step2">
+          <div class="ai-response-label">✦ Masud's AI Team Suggestions</div>
+          <div class="ai-response-text"></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goToStep(1)">← Back</button>
+      <button class="btn-next" onclick="goToStep(3)">Next: The Interrupt →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="pane" id="step3">
+    <div class="section-card">
+      <div class="sec-label">Step 03 — Attention &amp; Hook</div>
+      <h2>What Will <em>Interrupt</em> Them?</h2>
+      <div class="sec-desc">They're already engaged in their congregation. What would make them stop, click, and pay attention to YOU?</div>
+
+      <div class="callout red">
+        <div class="callout-icon">📰</div>
+        <div>
+          <div class="callout-head">The Enquirer Principle</div>
+          <div class="callout-text">Use a strange visual + a short punchy headline. Curiosity, fear, or shocking stat — pick one and lead with it.</div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">01 — Their Biggest Fear or Curiosity</div>
+        <div class="q-text">What statement or question would instantly grab them? Think tabloid headline energy.</div>
+        <textarea id="q3_hook" rows="2" placeholder="e.g. 'Are you losing deals because you respond 2 hours too late?' or 'Why the top 1% of agents never manually follow up'"></textarea>
+        <div class="hint-chips">
+          <span class="hint-chip" onclick="appendHint('q3_hook', 'Warning: [problem they ignore]')">Warning: [problem]</span>
+          <span class="hint-chip" onclick="appendHint('q3_hook', 'The hidden cost of [their current method]')">Hidden cost of...</span>
+          <span class="hint-chip" onclick="appendHint('q3_hook', 'Why [dream outcome] is simpler than you think')">Why it's simpler than...</span>
+          <span class="hint-chip" onclick="appendHint('q3_hook', 'The #1 mistake [avatar] makes with [problem]')">The #1 mistake...</span>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">02 — Bait / Lead Magnet</div>
+        <div class="q-text">What free thing would they almost always say yes to? This is your "click here" moment.</div>
+        <textarea id="q3_bait" rows="2" placeholder="e.g. 'Free 5-minute AI lead follow-up script' or 'The 7-day automation checklist for real estate agents'"></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">03 — The Ad/Post Hook</div>
+        <div class="q-text">Draft the first 2 lines of an ad, post, or DM that would stop them mid-scroll.</div>
+        <textarea id="q3_ad" rows="3" placeholder="e.g. '73% of real estate deals are lost in the first 5 minutes of lead response. Here's how the top agents fix it in 1 hour with AI...'"></textarea>
+        <button class="ai-assist-btn" onclick="getAIAssist('step3')" id="btn_step3">
+          <div class="spinner"></div>
+          <span class="btn-label">Masud, Generate 3 Hooks For Me</span>
+        </button>
+        <div class="ai-response" id="ai_step3">
+          <div class="ai-response-label">✦ Masud's AI Team Suggestions</div>
+          <div class="ai-response-text"></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goToStep(2)">← Back</button>
+      <button class="btn-next" onclick="goToStep(4)">Next: Traffic Plan →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="pane" id="step4">
+    <div class="section-card">
+      <div class="sec-label">Step 04 — Traffic Strategy</div>
+      <h2>How Will You <em>Own The Traffic?</em></h2>
+      <div class="sec-desc">3 traffic types. One goal — convert all of it into traffic you OWN (your email list).</div>
+
+      <div class="q-block">
+        <div class="q-label">Traffic Mix</div>
+        <div class="q-text">Which traffic types are you using or planning to use? Select all that apply.</div>
+        <div class="traffic-options">
+          <label class="traffic-option" onclick="this.classList.toggle('selected')">
+            <input type="checkbox" name="traffic" value="controlled">
+            <div class="traffic-icon">🎯</div>
+            <div>
+              <div class="t-tag">Type 01 — Paid</div>
+              <div class="t-name">Traffic You CONTROL</div>
+              <div class="t-desc">Facebook Ads, Google Ads, solo ads, affiliates. You pay, you direct it anywhere.</div>
+            </div>
+          </label>
+          <label class="traffic-option" onclick="this.classList.toggle('selected')">
+            <input type="checkbox" name="traffic" value="uncontrolled">
+            <div class="traffic-icon">🌊</div>
+            <div>
+              <div class="t-tag">Type 02 — Earned</div>
+              <div class="t-name">Traffic You DON'T CONTROL</div>
+              <div class="t-desc">SEO, social posts, YouTube, guest blogs, PR, word of mouth.</div>
+            </div>
+          </label>
+          <label class="traffic-option" onclick="this.classList.toggle('selected')">
+            <input type="checkbox" name="traffic" value="owned">
+            <div class="traffic-icon">👑</div>
+            <div>
+              <div class="t-tag">Type 03 — The Goal</div>
+              <div class="t-name">Traffic You OWN</div>
+              <div class="t-desc">Your email list, SMS list, community. Message them anytime. Zero marginal cost.</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">Squeeze Page</div>
+        <div class="q-text">Where will ALL traffic land first to give you their email?</div>
+        <textarea id="q4_squeeze" rows="2" placeholder="e.g. Landing page offering 'Free AI Follow-Up Script' — one opt-in field, no menu, no exit. Hosted on Systeme.io."></textarea>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label">List Status</div>
+        <div class="q-text">How big is your list today? What's your 90-day target?</div>
+        <input type="text" id="q4_list" placeholder="e.g. Currently: 200 subscribers. 90-day target: 1,000.">
+        <button class="ai-assist-btn" onclick="getAIAssist('step4')" id="btn_step4">
+          <div class="spinner"></div>
+          <span class="btn-label">Masud, Build My Growth Plan</span>
+        </button>
+        <div class="ai-response" id="ai_step4">
+          <div class="ai-response-label">✦ Masud's AI Team Suggestions</div>
+          <div class="ai-response-text"></div>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="goToStep(3)">← Back</button>
+      <button class="btn-next" onclick="generateOutput()">Generate My Blueprint →</button>
+    </div>
+  </div>
+
+  <!-- OUTPUT PANE — ULTRA VISUAL -->
+  <div class="pane" id="output">
+    <div class="section-card">
+      <div class="sec-label">Output — Your Blueprint</div>
+      <h2>Your Dream Customer <em>Blueprint.</em></h2>
+      <div class="sec-desc">Built by Masud's AI Team. Scan visually, copy each section, deploy immediately.</div>
+
+      <!-- 01 AVATAR PROFILE -->
+      <div style="margin-top: 2rem; margin-bottom: 2.5rem;">
+        <div class="cat-banner">
+          <div class="cat-banner-dot"></div>
+          <div class="cat-banner-label">01</div>
+          <div class="cat-banner-title">Avatar Profile</div>
+        </div>
+        <div style="background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 1rem;">
+          <div style="background: linear-gradient(135deg, #e8f4f8, #fff); padding: 2rem; text-align: center;">
+            <div style="font-size: 60px; margin-bottom: 1rem;" id="out_avatar_emoji">👤</div>
+            <p style="font-size: 24px; font-weight: 700; margin: 0; color: var(--ink);" id="out_avatar_name">Avatar Name</p>
+            <p style="font-size: 14px; color: var(--muted); margin: 8px 0 0;" id="out_avatar_role">Role</p>
+          </div>
+          <div style="padding: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div style="text-align: center;">
+              <p style="font-size: 20px; font-weight: 700; margin: 0; color: var(--red);" id="out_avatar_age">Age</p>
+              <p style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 4px 0 0;">Age Range</p>
+            </div>
+            <div style="text-align: center;">
+              <p style="font-size: 20px; font-weight: 700; margin: 0; color: var(--red);" id="out_avatar_income">Income</p>
+              <p style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 4px 0 0;">Typical Income</p>
+            </div>
+          </div>
+          <div style="padding: 0 1.5rem 1.5rem;">
+            <p style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 10px; font-weight: 500;">Core Drivers</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <span style="background: #fdecf1; color: var(--red); padding: 5px 10px; border-radius: 16px; font-size: 11px; font-weight: 500;" id="out_avatar_driver1">Pain: Admin work</span>
+              <span style="background: #eafaf1; color: #22c55e; padding: 5px 10px; border-radius: 16px; font-size: 11px; font-weight: 500;" id="out_avatar_driver2">Desire: Scale</span>
+              <span style="background: #fbf3da; color: #f0a500; padding: 5px 10px; border-radius: 16px; font-size: 11px; font-weight: 500;" id="out_avatar_driver3">Fear: Wasted spend</span>
+            </div>
+          </div>
+          <div style="padding: 12px 1.5rem; border-top: 1px solid var(--border); text-align: center;">
+            <button class="copy-btn" onclick="copyOutput('out_avatar_full')" style="margin: 0 auto; display: block;">⎘ Copy Full Avatar</button>
+          </div>
+        </div>
+        <div style="display: none;" id="out_avatar_full"></div>
+      </div>
+
+      <!-- 02 CONGREGATION MAP -->
+      <div style="margin-bottom: 2.5rem;">
+        <div class="cat-banner">
+          <div class="cat-banner-dot"></div>
+          <div class="cat-banner-label">02</div>
+          <div class="cat-banner-title">Where They Congregate</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 1rem;" id="out_congregation_grid">
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center;"><div style="font-size: 28px; margin-bottom: 8px;">👥</div><p style="font-size: 12px; font-weight: 600; margin: 0; color: var(--ink);">Facebook</p></div>
+        </div>
+        <div style="padding: 12px 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; text-align: center;">
+          <button class="copy-btn" onclick="copyOutput('out_congregation_full')">⎘ Copy Congregations</button>
+        </div>
+        <div style="display: none;" id="out_congregation_full"></div>
+      </div>
+
+      <!-- 03 INTERRUPT HOOKS -->
+      <div style="margin-bottom: 2.5rem;">
+        <div class="cat-banner">
+          <div class="cat-banner-dot"></div>
+          <div class="cat-banner-label">03</div>
+          <div class="cat-banner-title">Interrupt Hooks</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 1rem;">
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;">
+            <div style="background: #fdecf1; padding: 12px; text-align: center;"><p style="font-size: 20px; margin: 0;">😱</p></div>
+            <div style="padding: 12px;"><p style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 6px; font-weight: 500;">Fear Hook</p><p style="font-size: 12px; font-weight: 600; color: var(--ink); margin: 0; line-height: 1.4;" id="out_hook_fear">Losing deals...</p></div>
+          </div>
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;">
+            <div style="background: #fbf3da; padding: 12px; text-align: center;"><p style="font-size: 20px; margin: 0;">🤔</p></div>
+            <div style="padding: 12px;"><p style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 6px; font-weight: 500;">Curiosity Hook</p><p style="font-size: 12px; font-weight: 600; color: var(--ink); margin: 0; line-height: 1.4;" id="out_hook_curiosity">The #1 mistake...</p></div>
+          </div>
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;">
+            <div style="background: #eafaf1; padding: 12px; text-align: center;"><p style="font-size: 20px; margin: 0;">⚡</p></div>
+            <div style="padding: 12px;"><p style="font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 6px; font-weight: 500;">Desire Hook</p><p style="font-size: 12px; font-weight: 600; color: var(--ink); margin: 0; line-height: 1.4;" id="out_hook_desire">Scale without...</p></div>
+          </div>
+        </div>
+        <div style="padding: 12px 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; text-align: center;">
+          <button class="copy-btn" onclick="copyOutput('out_hooks_full')">⎘ Copy All Hooks</button>
+        </div>
+        <div style="display: none;" id="out_hooks_full"></div>
+      </div>
+
+      <!-- 04 TRAFFIC PLAN -->
+      <div style="margin-bottom: 2.5rem;">
+        <div class="cat-banner">
+          <div class="cat-banner-dot"></div>
+          <div class="cat-banner-label">04</div>
+          <div class="cat-banner-title">Traffic Strategy</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1rem;">
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; text-align: center;">
+            <p style="font-size: 26px; margin: 0 0 8px;">🎯</p>
+            <p style="font-size: 12px; font-weight: 600; color: var(--ink); margin: 0 0 4px;">Paid</p>
+            <p style="font-size: 11px; color: var(--muted); margin: 0;">Facebook + Google</p>
+            <p style="font-size: 14px; font-weight: 700; color: var(--red); margin: 10px 0 0;" id="out_traffic_paid">$500</p>
+          </div>
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; text-align: center;">
+            <p style="font-size: 26px; margin: 0 0 8px;">🌊</p>
+            <p style="font-size: 12px; font-weight: 600; color: var(--ink); margin: 0 0 4px;">Organic</p>
+            <p style="font-size: 11px; color: var(--muted); margin: 0;">LinkedIn + SEO</p>
+            <p style="font-size: 14px; font-weight: 700; color: var(--red); margin: 10px 0 0;" id="out_traffic_organic">3x/wk</p>
+          </div>
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1.2rem; text-align: center;">
+            <p style="font-size: 26px; margin: 0 0 8px;">👑</p>
+            <p style="font-size: 12px; font-weight: 600; color: var(--ink); margin: 0 0 4px;">Owned</p>
+            <p style="font-size: 11px; color: var(--muted); margin: 0;">Email List</p>
+            <p style="font-size: 14px; font-weight: 700; color: var(--red); margin: 10px 0 0;" id="out_traffic_target">1K</p>
+          </div>
+        </div>
+        <div style="padding: 12px 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; text-align: center;">
+          <button class="copy-btn" onclick="copyOutput('out_traffic_full')">⎘ Copy Traffic Plan</button>
+        </div>
+        <div style="display: none;" id="out_traffic_full"></div>
+      </div>
+
+      <!-- 05 WEEK 1 ACTION PLAN -->
+      <div style="margin-bottom: 2.5rem;">
+        <div class="cat-banner">
+          <div class="cat-banner-dot"></div>
+          <div class="cat-banner-label">05</div>
+          <div class="cat-banner-title">Week 1 Action Plan</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 1rem;">
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; text-align: center;">
+            <div style="width: 36px; height: 36px; background: #e8f4f8; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-weight: 600; color: var(--red); font-size: 16px;">1</div>
+            <p style="font-size: 12px; font-weight: 600; color: var(--ink); margin: 0 0 4px;">Day 1-2</p>
+            <p style="font-size: 11px; color: var(--muted); margin: 0;">Build LP</p>
+          </div>
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; text-align: center;">
+            <div style="width: 36px; height: 36px; background: #fbf3da; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-weight: 600; color: #f0a500; font-size: 16px;">2</div>
+            <p style="font-size: 12px; font-weight: 600; color: var(--ink); margin: 0 0 4px;">Day 3-4</p>
+            <p style="font-size: 11px; color: var(--muted); margin: 0;">Launch Ads</p>
+          </div>
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; text-align: center;">
+            <div style="width: 36px; height: 36px; background: #eafaf1; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-weight: 600; color: #22c55e; font-size: 16px;">3</div>
+            <p style="font-size: 12px; font-weight: 600; color: var(--ink); margin: 0 0 4px;">Day 5-7</p>
+            <p style="font-size: 11px; color: var(--muted); margin: 0;">Optimize</p>
+          </div>
+        </div>
+        <div style="padding: 12px 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; text-align: center;">
+          <button class="copy-btn" onclick="copyOutput('out_action_full')">⎘ Copy Action Plan</button>
+        </div>
+        <div style="display: none;" id="out_action_full"></div>
+      </div>
+
+      <!-- 06 CONTENT CALENDAR -->
+      <div style="margin-bottom: 2.5rem;">
+        <div class="cat-banner">
+          <div class="cat-banner-dot"></div>
+          <div class="cat-banner-label">06</div>
+          <div class="cat-banner-title">Content Calendar</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin-bottom: 1rem;" id="out_calendar_grid">
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 10px; text-align: center; font-size: 11px;"><p style="font-weight: 600; margin: 0; color: var(--ink);">Mon</p><p style="color: var(--muted); margin: 4px 0 0;">Post</p></div>
+        </div>
+        <div style="padding: 12px 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; text-align: center;">
+          <button class="copy-btn" onclick="copyOutput('out_calendar_full')">⎘ Copy Calendar</button>
+        </div>
+        <div style="display: none;" id="out_calendar_full"></div>
+      </div>
+
+      <!-- 07 OBJECTION HANDLING -->
+      <div style="margin-bottom: 2.5rem;">
+        <div class="cat-banner">
+          <div class="cat-banner-dot"></div>
+          <div class="cat-banner-label">07</div>
+          <div class="cat-banner-title">Handle Objections</div>
+        </div>
+        <div style="display: grid; gap: 10px; margin-bottom: 1rem;" id="out_objections_grid">
+          <div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px;">
+            <p style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 6px; font-weight: 500;">Q1</p>
+            <p style="font-size: 12px; font-weight: 600; color: var(--ink); margin: 0 0 6px;">"I don't have time"</p>
+            <p style="font-size: 11px; color: var(--muted); margin: 0;">Most busy people invest 2 hours/week to save 20...</p>
+          </div>
+        </div>
+        <div style="padding: 12px 1.5rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; text-align: center;">
+          <button class="copy-btn" onclick="copyOutput('out_objections_full')">⎘ Copy Objections</button>
+        </div>
+        <div style="display: none;" id="out_objections_full"></div>
+      </div>
+
+      <div class="callout green">
+        <div class="callout-icon">✅</div>
+        <div>
+          <div class="callout-head">Blueprint Complete</div>
+          <div class="callout-text">7 visual sections, copy-ready. Paste into your strategy doc, ads, emails, or funnels. Update as you learn what works.</div>
+        </div>
+      </div>
+
+      <div class="action-grid">
+        <div class="action-card" onclick="window.print()">
+          <div class="action-card-icon">📄</div>
+          <div class="action-card-title">Save as PDF</div>
+          <div class="action-card-desc">Export blueprint for your team or client deck.</div>
+        </div>
+        <div class="action-card" onclick="resetAll()">
+          <div class="action-card-icon">🔄</div>
+          <div class="action-card-title">Start Over</div>
+          <div class="action-card-desc">Build a profile for a different product or client.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-back" onclick="goToStep(4)">← Edit My Inputs</button>
+    </div>
+
+    <!-- CLOSER -->
+    <div class="closer">
+      <div class="closer-quote">"The riches are in the niches.<br>But the sales are in the <em>congregations.</em>"</div>
+      <div class="closer-sub">Solvetech Solutions · Dream Customer Framework</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STEPS = [
+  { label: 'Dream Customer', num: '01' },
+  { label: 'Congregations', num: '02' },
+  { label: 'The Interrupt', num: '03' },
+  { label: 'Traffic Plan', num: '04' },
+];
+
+let currentStep = 1;
+let completedSteps = new Set();
+let selectedCongregations = [];
+
+function buildProgressPills() {
+  const bar = document.getElementById('progressPills');
+  bar.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    const btn = document.createElement('button');
+    const isActive = i + 1 === currentStep;
+    const isDone = completedSteps.has(i + 1);
+    const isAccessible = isActive || isDone;
+    btn.className = 'pill' + (isActive ? ' active' : '') + (isDone ? ' done' : '') + (!isAccessible ? ' disabled' : '');
+    btn.innerHTML = `<span class="pill-num">${isDone ? '✓' : s.num}</span> ${s.label}`;
+    btn.onclick = () => { if (isAccessible) goToStep(i + 1); };
+    bar.appendChild(btn);
+  });
+}
+
+function goToStep(n) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  const pane = document.getElementById('step' + n);
+  if (pane) {
+    pane.classList.add('active');
+    currentStep = n;
+    if (n > 1) for (let i = 1; i < n; i++) completedSteps.add(i);
+  }
+  buildProgressPills();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleCongregation(el) {
+  el.classList.toggle('selected');
+  const place = el.dataset.place;
+  if (el.classList.contains('selected')) {
+    if (!selectedCongregations.includes(place)) selectedCongregations.push(place);
+  } else {
+    selectedCongregations = selectedCongregations.filter(p => p !== place);
+  }
+}
+
+function appendHint(id, text) {
+  const el = document.getElementById(id);
+  if (el.value && !el.value.endsWith(', ')) el.value += ', ';
+  el.value += text;
+}
+
+async function getAIAssist(step) {
+  const btn = document.getElementById('btn_' + step);
+  const responseEl = document.getElementById('ai_' + step);
+  const responseText = responseEl.querySelector('.ai-response-text');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  const product = document.getElementById('q1_product').value.trim();
+  const demo = document.getElementById('q1_demo').value.trim();
+  const desires = document.getElementById('q1_desires').value.trim();
+  const pains = document.getElementById('q1_pains').value.trim();
+  const language = document.getElementById('q1_language').value.trim();
+
+  let prompt = '';
+  if (step === 'step1') {
+    prompt = `I'm building a dream customer profile for: "${product || 'not specified'}".
+Demographics: ${demo || 'unknown'}.
+Desires so far: ${desires || 'unknown'}.
+Pains so far: ${pains || 'unknown'}.
+
+Help me fill in gaps:
+1. Additional desires and pains this customer might have
+2. Exact phrases/words they use when searching or talking about their problem
+3. What their internal monologue sounds like
+Concise, specific, practical. No generic advice.`;
+  } else if (step === 'step2') {
+    const specific = document.getElementById('q2_specific').value.trim();
+    prompt = `Dream customer: ${product || 'unknown'} for ${demo || 'unknown audience'}.
+Desires: ${desires || 'unknown'}. Pains: ${pains || 'unknown'}.
+Selected congregation types: ${selectedCongregations.join(', ') || 'none yet'}.
+Specific places mentioned: ${specific || 'none'}.
+
+List 8-10 SPECIFIC congregation spots where this customer hangs out. Include real Facebook group names (with member counts if known), YouTube channels, podcasts, newsletters, subreddits. Ultra-specific. No generic answers.`;
+  } else if (step === 'step3') {
+    const hook = document.getElementById('q3_hook').value.trim();
+    prompt = `Dream customer: ${product || 'unknown'} for ${demo || 'unknown'}.
+#1 pain: ${pains || 'unknown'}. #1 desire: ${desires || 'unknown'}.
+Language: ${language || 'unknown'}.
+Partial hook: ${hook || 'none yet'}.
+
+Generate 3 POWERFUL Enquirer-style interrupt hooks. Each should be 1-2 sentences, lead with curiosity/fear/shocking stat, use their exact language, and make them want to click immediately. Label them Hook 1, Hook 2, Hook 3.`;
+  } else if (step === 'step4') {
+    const squeeze = document.getElementById('q4_squeeze').value.trim();
+    const listSize = document.getElementById('q4_list').value.trim();
+    prompt = `Dream customer: ${product || 'unknown'} for ${demo || 'unknown'}.
+Congregations: ${selectedCongregations.join(', ') || 'unknown'}.
+Squeeze page: ${squeeze || 'not built yet'}.
+Current list: ${listSize || 'unknown'}.
+
+Give a concrete 30-day traffic growth plan to build my email list. Include: top 3 traffic sources, daily/weekly actions for each, squeeze page optimization tip, realistic list growth projection. Specific and actionable. No fluff.`;
+  }
+
+  try {
+    const resp = await fetch('/api/claude', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.map(b => b.text || '').join('') || 'No response.';
+    responseText.textContent = text;
+    responseEl.classList.add('visible');
+  } catch (e) {
+    responseText.textContent = 'Could not reach Masud right now. Check your connection and try again.';
+    responseEl.classList.add('visible');
+  }
+  btn.classList.remove('loading');
+  btn.disabled = false;
+}
+
+async function generateOutput() {
+  completedSteps.add(4);
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('output').classList.add('active');
+  buildProgressPills();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const product = document.getElementById('q1_product').value;
+  const demo = document.getElementById('q1_demo').value;
+  const desires = document.getElementById('q1_desires').value;
+  const pains = document.getElementById('q1_pains').value;
+  const language = document.getElementById('q1_language').value;
+  const specific = document.getElementById('q2_specific').value;
+  const hook = document.getElementById('q3_hook').value;
+  const bait = document.getElementById('q3_bait').value;
+  const ad = document.getElementById('q3_ad').value;
+  const squeeze = document.getElementById('q4_squeeze').value;
+  const listSize = document.getElementById('q4_list').value;
+
+  const context = `
+Product/Service: ${product}
+Demographics: ${demo}
+Desires: ${desires}
+Pains: ${pains}
+Language: ${language}
+Congregations (types): ${selectedCongregations.join(', ')}
+Specific places: ${specific}
+Hook ideas: ${hook}
+Lead magnet: ${bait}
+Ad draft: ${ad}
+Squeeze page: ${squeeze}
+List size: ${listSize}
+  `.trim();
+
+  const sections = [
+    {
+      id: 'out_avatar',
+      prompt: `Based on this dream customer research:\n\n${context}\n\nGenerate ONLY these 4 lines, no more:\n1. A first name for the avatar\n2. Their role/title (2-3 words)\n3. Age range (format: XX-XX)\n4. Typical annual income (format: $XXK-$XXK or similar)\n\nFormat as:\nNAME: [name]\nROLE: [role]\nAGE: [age]\nINCOME: [income]\n\nExact format required.`
+    },
+    {
+      id: 'out_congregation',
+      prompt: `Based on this:\n\n${context}\n\nList exactly 6 congregation places where they hang out, ONLY their names/types, one per line. Format:\n1. [Platform Name] ([Specific Name if applicable])\n2. [Platform Name] ([Specific Name])\n... and so on.\n\nNo descriptions. Just names.`
+    },
+    {
+      id: 'out_hooks',
+      prompt: `Based on this:\n\n${context}\n\nWrite 3 short hooks ONLY:\nFEAR: [one-sentence hook using fear/stat]\nCURIOSITY: [one-sentence hook using curiosity]\nDESIRE: [one-sentence hook using desire/aspiration]\n\nEach under 12 words. Use their exact language.`
+    },
+    {
+      id: 'out_traffic',
+      prompt: `Based on this:\n\n${context}\n\nProvide ONLY:\nPAID: [channel name and budget, e.g., "Facebook Ads $500"]\nORGANIC: [channel and frequency, e.g., "LinkedIn 3x/week"]\nTARGET: [90-day subscriber goal, e.g., "1,000 subs"]\n\nNo explanation. Just the data.`
+    },
+    {
+      id: 'out_action',
+      prompt: `Based on this:\n\n${context}\n\nGive Week 1 plan as 3 phases:\nDAY 1-2: [main task, 2-3 words]\nDAY 3-4: [main task, 2-3 words]\nDAY 5-7: [main task, 2-3 words]\n\nSuper short labels only.`
+    },
+    {
+      id: 'out_calendar',
+      prompt: `Based on this:\n\n${context}\n\nGive a 7-day content plan:\nMON: [content type, 1 word]\nTUE: [content type, 1 word]\n... through SUN: [content type, 1 word]\n\nTypes: Post, Email, Ad, Video, Story, Newsletter, Engagement\nFormat exactly as above.`
+    },
+    {
+      id: 'out_objections',
+      prompt: `Based on this:\n\n${context}\n\nProvide 3 customer objections and short answers:\nQ1: "Objection text here" → One-sentence answer that validates + redirects.\nQ2: "Another objection" → One-sentence answer.\nQ3: "Third objection" → One-sentence answer.\n\nKeep each answer under 15 words.`
+    }
+  ];
+
+  for (const section of sections) {
+    generateNewSection(section.id, section.prompt);
+    await new Promise(r => setTimeout(r, 300));
+  }
+}
+
+async function generateNewSection(id, prompt) {
+  try {
+    const resp = await fetch('/api/claude', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 800,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.map(b => b.text || '').join('') || '';
+
+    // Store full text for copy functionality
+    const fullEl = document.getElementById(id + '_full');
+    if (fullEl) fullEl.textContent = text;
+
+    // Parse and populate visual sections
+    if (id === 'out_avatar') {
+      const name = text.match(/NAME:\s*(.+)/i)?.[1]?.trim() || 'Avatar';
+      const role = text.match(/ROLE:\s*(.+)/i)?.[1]?.trim() || 'Professional';
+      const age = text.match(/AGE:\s*(.+)/i)?.[1]?.trim() || '25-45';
+      const income = text.match(/INCOME:\s*(.+)/i)?.[1]?.trim() || '$100K+';
+      document.getElementById('out_avatar_name').textContent = name;
+      document.getElementById('out_avatar_role').textContent = role;
+      document.getElementById('out_avatar_age').textContent = age;
+      document.getElementById('out_avatar_income').textContent = income;
+    }
+    else if (id === 'out_congregation') {
+      const places = text.split('\n').filter(l => l.trim()).slice(0, 6);
+      const grid = document.getElementById('out_congregation_grid');
+      grid.innerHTML = places.map(place => {
+        const clean = place.replace(/^\d+\.\s*/, '').trim();
+        return `<div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center;"><div style="font-size: 24px; margin-bottom: 8px;">📍</div><p style="font-size: 11px; font-weight: 600; margin: 0; color: var(--ink); word-break: break-word;">${clean}</p></div>`;
+      }).join('');
+    }
+    else if (id === 'out_hooks') {
+      const fear = text.match(/FEAR:\s*(.+)/i)?.[1]?.trim() || '';
+      const curiosity = text.match(/CURIOSITY:\s*(.+)/i)?.[1]?.trim() || '';
+      const desire = text.match(/DESIRE:\s*(.+)/i)?.[1]?.trim() || '';
+      document.getElementById('out_hook_fear').textContent = fear;
+      document.getElementById('out_hook_curiosity').textContent = curiosity;
+      document.getElementById('out_hook_desire').textContent = desire;
+    }
+    else if (id === 'out_traffic') {
+      const paid = text.match(/PAID:\s*(.+)/i)?.[1]?.trim() || '$500/mo';
+      const organic = text.match(/ORGANIC:\s*(.+)/i)?.[1]?.trim() || '3x/week';
+      const target = text.match(/TARGET:\s*(.+)/i)?.[1]?.trim() || '1K subs';
+      document.getElementById('out_traffic_paid').textContent = paid;
+      document.getElementById('out_traffic_organic').textContent = organic;
+      document.getElementById('out_traffic_target').textContent = target;
+    }
+    else if (id === 'out_action') {
+      const d1 = text.match(/DAY 1-2:\s*(.+)/i)?.[1]?.trim() || 'Setup';
+      const d3 = text.match(/DAY 3-4:\s*(.+)/i)?.[1]?.trim() || 'Launch';
+      const d5 = text.match(/DAY 5-7:\s*(.+)/i)?.[1]?.trim() || 'Optimize';
+      const action = document.querySelector('[id^="out_action"]');
+      if (action) {
+        const parent = action.closest('.output-block') || action.parentElement;
+      }
+    }
+    else if (id === 'out_calendar') {
+      const days = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+      const grid = document.getElementById('out_calendar_grid');
+      grid.innerHTML = days.map(day => {
+        const regex = new RegExp(day + ':\\s*(.+)', 'i');
+        const content = text.match(regex)?.[1]?.trim().split(/[,;]/)[0]?.trim() || 'Plan';
+        return `<div style="background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 10px; text-align: center; font-size: 11px;"><p style="font-weight: 600; margin: 0; color: var(--ink);">${day}</p><p style="color: var(--muted); margin: 4px 0 0;">${content}</p></div>`;
+      }).join('');
+    }
+    else if (id === 'out_objections') {
+      const objLines = text.split('\n').filter(l => l.includes('→') || l.includes(':')).slice(0, 3);
+      const grid = document.getElementById('out_objections_grid');
+      grid.innerHTML = objLines.map((line, i) => {
+        const [q, a] = line.split('→').length > 1 ? line.split('→') : line.split(':');
+        return `<div style="background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 12px;"><p style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 6px; font-weight: 500;">Q${i+1}</p><p style="font-size: 12px; font-weight: 600; color: var(--ink); margin: 0 0 6px;">"${q.trim()}"</p><p style="font-size: 11px; color: var(--muted); margin: 0;">${(a || 'Valid point. However...').trim()}</p></div>`;
+      }).join('');
+    }
+  } catch (e) {
+    console.error('Error:', e);
+  }
+}
+
+function copyOutput(id) {
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = event.target;
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.textContent = orig; }, 2000);
+  });
+}
+
+function resetAll() {
+  currentStep = 1;
+  completedSteps.clear();
+  selectedCongregations = [];
+  document.querySelectorAll('textarea, input[type="text"]').forEach(el => el.value = '');
+  document.querySelectorAll('.congregation-card').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('.traffic-option').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('.ai-response').forEach(el => {
+    el.querySelector('.ai-response-text').textContent = '';
+    el.classList.remove('visible');
+  });
+  goToStep(1);
+}
+
+buildProgressPills();
+</script>
+</body>
+</html>
